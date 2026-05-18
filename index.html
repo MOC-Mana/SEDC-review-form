@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ご感想のお願い</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f4f8fb;
+      color: #333;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 40px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .logo {
+      font-size: 22px;
+      color: #0088cc;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #222;
+    }
+
+    p {
+      font-size: 14px;
+      margin-bottom: 30px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      box-sizing: border-box;
+      border: none;
+      transition: 0.3s;
+    }
+
+    .btn-google {
+      background-color: #4285F4;
+      color: white;
+    }
+
+    .btn-google:hover {
+      background-color: #3367d6;
+    }
+
+    .btn-feedback {
+      background-color: #fff;
+      color: #0088cc;
+      border: 2px solid #0088cc;
+    }
+
+    .btn-feedback:hover {
+      background-color: #f0f8ff;
+    }
+
+    #feedback-form {
+      display: none;
+      text-align: left;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: space-around;
+      font-size: 32px;
+      cursor: pointer;
+      color: #e0e0e0;
+    }
+
+    .star.selected {
+      color: #f39c12;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .btn-submit {
+      background-color: #0088cc;
+      color: white;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      display: none;
+      margin-top: 20px;
+      color: #28a745;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container" id="main-container">
+    <div class="logo">〇〇歯科医院</div>
+    <h1>本日はご来院ありがとうございました</h1>
+    <p>今後の医院づくりの参考に、<br>率直なご感想をお聞かせください。</p>
+
+    <a href="https://search.google.com/local/writereview?placeid=【あなたの医院のプレイスID】"
+      class="btn btn-google">Googleで口コミを書く</a>
+
+    <button class="btn btn-feedback" onclick="showForm()">医院に直接意見を送る</button>
+  </div>
+
+  <div class="container" id="feedback-form">
+    <h2 style="font-size: 18px; text-align: center; margin-bottom: 20px;">医院へのご意見</h2>
+    <div class="form-group">
+      <label>本日の満足度 (タップして選択)</label>
+      <div class="stars" id="star-rating">
+        <span class="star" data-value="1">★</span>
+        <span class="star" data-value="2">★</span>
+        <span class="star" data-value="3">★</span>
+        <span class="star" data-value="4">★</span>
+        <span class="star" data-value="5">★</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>コメント（率直なご感想や改善点）</label>
+      <textarea id="comment" rows="4" placeholder="ご自由にお書きください"></textarea>
+    </div>
+    <div class="form-group">
+      <label>お名前（任意）</label>
+      <input type="text" id="patient-name" placeholder="山田 太郎">
+    </div>
+    <button class="btn-submit" onclick="submitForm()">送信する</button>
+    <div id="message">貴重なご意見をありがとうございました。<br>今後の改善に役立ててまいります。</div>
+  </div>
+
+  <script>
+    // ▼ここにGASで発行したウェブアプリのURL（https://script.google.com/macros/s/.../exec）を設定してください
+    const GAS_URL = 'https://script.google.com/a/macros/mocal.co.jp/s/AKfycbwGCxum2rX26Ds-uklixuj4sP2OLsWNWc-aANEJjy6XcnydB2qK9Sx9iiDPoPY3baVg/exec';
+    let ratingValue = 0;
+
+    // フォーム切り替え
+    function showForm() {
+      document.getElementById('main-container').style.display = 'none';
+      document.getElementById('feedback-form').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    // 星評価のアニメーションと値取得
+    const stars = document.querySelectorAll('.star');
+    stars.forEach(star => {
+      star.addEventListener('click', function () {
+        ratingValue = this.getAttribute('data-value');
+        stars.forEach(s => {
+          if (s.getAttribute('data-value') <= ratingValue) {
+            s.classList.add('selected');
+          } else {
+            s.classList.remove('selected');
+          }
+        });
+      });
+    });
+
+    // データ送信処理
+    function submitForm() {
+      const comment = document.getElementById('comment').value;
+      const name = document.getElementById('patient-name').value;
+      const btn = document.querySelector('.btn-submit');
+
+      if (ratingValue === 0 && comment === "") {
+        alert("評価の星をタップするか、コメントを入力してください。");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '送信中...';
+
+      // Googleスプレッドシート(GAS)へデータを送信
+      fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors', // クロスドメイン制約を回避するため必須
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          rating: ratingValue,
+          comment: comment,
+          name: name
+        })
+      })
+        .then(() => {
+          // 送信成功時の表示
+          document.getElementById('message').style.display = 'block';
+          btn.style.display = 'none';
+        })
+        .catch(error => {
+          alert("通信エラーが発生しました。電波の良い場所で再度お試しください。");
+          btn.disabled = false;
+          btn.innerText = '送信する';
+        });
+    }
+  </script>
+
+</body>
+
+</html>
